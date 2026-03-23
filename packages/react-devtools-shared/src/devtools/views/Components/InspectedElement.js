@@ -10,7 +10,7 @@
 import type {SourceMappedLocation} from 'react-devtools-shared/src/symbolicateSource';
 
 import * as React from 'react';
-import {useCallback, useContext, useSyncExternalStore} from 'react';
+import {useCallback, useContext, useEffect, useSyncExternalStore} from 'react';
 import {TreeStateContext} from './TreeContext';
 import {BridgeContext, StoreContext, OptionsContext} from '../context';
 import Button from '../Button';
@@ -30,6 +30,7 @@ import {symbolicateSourceWithCache} from 'react-devtools-shared/src/symbolicateS
 import OpenInEditorButton from './OpenInEditorButton';
 import InspectedElementViewSourceButton from './InspectedElementViewSourceButton';
 import useEditorURL from '../useEditorURL';
+import useSymbolicComponentDisplayName from './useSymbolicComponentDisplayName';
 
 import styles from './InspectedElement.css';
 import Tooltip from './reach-ui/tooltip';
@@ -91,6 +92,18 @@ export default function InspectedElementWrapper({
     inspectedElementID !== null
       ? store.getElementByID(inspectedElementID)
       : null;
+
+  const backendDisplayName = element != null ? element.displayName : null;
+  const symbolicName = useSymbolicComponentDisplayName(
+    source,
+    backendDisplayName,
+  );
+
+  useEffect(() => {
+    if (inspectedElementID != null && symbolicName != null) {
+      store.setSymbolicName(inspectedElementID, symbolicName);
+    }
+  }, [inspectedElementID, store, symbolicName]);
 
   const highlightElement = useCallback(() => {
     if (element !== null && inspectedElementID !== null) {
@@ -216,13 +229,15 @@ export default function InspectedElementWrapper({
     );
   }
 
-  let fullName = element.displayName || '';
+  const resolvedDisplayName =
+    symbolicName != null && symbolicName !== ''
+      ? symbolicName
+      : element.displayName;
+  let fullName = resolvedDisplayName || '';
   if (element.nameProp !== null) {
     fullName += ' "' + element.nameProp + '"';
   }
   if (element.type === ElementTypeRoot) {
-    // The root only has "suspended by" and it represents the things that block
-    // Initial Paint.
     fullName = 'Initial Paint';
   }
 

@@ -27,6 +27,8 @@ type ResultPosition = {
   sourceContent: string | null,
   sourceURL: string | null,
   ignored: boolean,
+  // From the source map "names" field when the mapping entry includes a name index.
+  name: string | null,
 };
 
 export type SourceMapConsumerType = {
@@ -118,6 +120,14 @@ function BasicSourceMapConsumer(sourceMapJSON: BasicSourceMap) {
     const sourceURL = sourceMapJSON.sources[sourceIndex] ?? null;
     const line = nearestEntry[2] + 1;
     const column = nearestEntry[3];
+    const names = sourceMapJSON.names;
+    let name: string | null = null;
+    if (nearestEntry.length >= 5 && names != null) {
+      const nameIndex = nearestEntry[4];
+      if (typeof nameIndex === 'number' && names[nameIndex] != null) {
+        name = names[nameIndex];
+      }
+    }
     const ignored =
       sourceMapJSON.ignoreList != null &&
       sourceMapJSON.ignoreList.includes(sourceIndex);
@@ -127,6 +137,7 @@ function BasicSourceMapConsumer(sourceMapJSON: BasicSourceMap) {
       sourceContent: ((sourceContent: any): string | null),
       sourceURL: ((sourceURL: any): string | null),
       ignored,
+      name,
     };
   }
 

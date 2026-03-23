@@ -20,6 +20,7 @@ import {
 import {
   LOCAL_STORAGE_BROWSER_THEME,
   LOCAL_STORAGE_PARSE_HOOK_NAMES_KEY,
+  LOCAL_STORAGE_SOURCE_MAPPED_COMPONENT_NAMES_KEY,
   LOCAL_STORAGE_TRACE_UPDATES_ENABLED_KEY,
 } from 'react-devtools-shared/src/constants';
 import {
@@ -45,6 +46,9 @@ type Context = {
 
   parseHookNames: boolean,
   setParseHookNames: (value: boolean) => void,
+
+  showSourceMappedComponentNames: boolean,
+  setShowSourceMappedComponentNames: (value: boolean) => void,
 
   theme: Theme,
   setTheme(value: Theme): void,
@@ -107,6 +111,13 @@ function SettingsContextController({
   const [parseHookNames, setParseHookNames] = useLocalStorageWithLog<boolean>(
     LOCAL_STORAGE_PARSE_HOOK_NAMES_KEY,
     false,
+  );
+  const [
+    showSourceMappedComponentNames,
+    setShowSourceMappedComponentNames,
+  ] = useLocalStorageWithLog<boolean>(
+    LOCAL_STORAGE_SOURCE_MAPPED_COMPONENT_NAMES_KEY,
+    true,
   );
   const [traceUpdatesEnabled, setTraceUpdatesEnabled] =
     useLocalStorageWithLog<boolean>(
@@ -186,8 +197,10 @@ function SettingsContextController({
       parseHookNames,
       setDisplayDensity,
       setParseHookNames,
+      setShowSourceMappedComponentNames,
       setTheme,
       setTraceUpdatesEnabled,
+      showSourceMappedComponentNames,
       theme,
       browserTheme,
       traceUpdatesEnabled,
@@ -197,8 +210,10 @@ function SettingsContextController({
       parseHookNames,
       setDisplayDensity,
       setParseHookNames,
+      setShowSourceMappedComponentNames,
       setTheme,
       setTraceUpdatesEnabled,
+      showSourceMappedComponentNames,
       theme,
       browserTheme,
       traceUpdatesEnabled,

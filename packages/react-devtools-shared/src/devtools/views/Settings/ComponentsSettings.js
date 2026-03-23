@@ -62,7 +62,12 @@ export default function ComponentsSettings({
   environmentNames: Promise<Array<string>>,
 }): React.Node {
   const store = useContext(StoreContext);
-  const {parseHookNames, setParseHookNames} = useContext(SettingsContext);
+  const {
+    parseHookNames,
+    setParseHookNames,
+    showSourceMappedComponentNames,
+    setShowSourceMappedComponentNames,
+  } = useContext(SettingsContext);
 
   const collapseNodesByDefaultSubscription = useMemo(
     () => ({
@@ -90,6 +95,13 @@ export default function ComponentsSettings({
       setParseHookNames(currentTarget.checked);
     },
     [setParseHookNames],
+  );
+
+  const updateShowSourceMappedComponentNames = useCallback(
+    ({currentTarget}: $FlowFixMe) => {
+      setShowSourceMappedComponentNames(currentTarget.checked);
+    },
+    [setShowSourceMappedComponentNames],
   );
 
   const [componentFilters, setComponentFilters] = useState<
@@ -337,6 +349,19 @@ export default function ComponentsSettings({
             className={styles.SettingRowCheckbox}
           />
           Expand component tree by default
+        </label>
+      </div>
+
+      <div className={styles.SettingWrapper}>
+        <label className={styles.SettingRow}>
+          <input
+            type="checkbox"
+            checked={showSourceMappedComponentNames}
+            onChange={updateShowSourceMappedComponentNames}
+            className={styles.SettingRowCheckbox}
+          />
+          Always parse component names from source&nbsp;
+          <span className={styles.Warning}>(may be slow)</span>
         </label>
       </div>
 

@@ -27,6 +27,8 @@ import {
 } from 'shared/ReactSymbols';
 import {createElement} from 'react';
 import {symbolicateSource} from '../symbolicateSource';
+import {inferComponentNameFromSourceContent} from '../inferComponentNameFromSourceContent';
+import {shouldPreferSymbolicDisplayName} from '../inferDisplayNameFromSourceMap';
 
 describe('utils', () => {
   describe('getDisplayName', () => {
@@ -402,12 +404,13 @@ exports.f = f;
 function f() { }
 //# sourceMappingURL=`;
     const result = {
-      location: ['', 'http://test/a.mts', 1, 17],
+      location: ['f', 'http://test/a.mts', 1, 17],
       ignored: false,
+      originalSourceContent: `export function f() {}`,
     };
     const fs = {
       'http://test/a.mts': `export function f() {}`,
-      'http://test/a.mjs.map': `{"version":3,"file":"a.mjs","sourceRoot":"","sources":["a.mts"],"names":[],"mappings":";;AAAA,cAAsB;AAAtB,SAAgB,CAAC,KAAI,CAAC"}`,
+      'http://test/a.mjs.map': `{"version":3,"file":"a.mjs","sourceRoot":"","sources":["a.mts"],"names":[],"mappings":";;AAAA,cAAsB;AAAtB,SAAgB,CAAC,KAAI,CAAC","sourcesContent":["export function f() {}"]}`,
       'http://test/a.mjs': `${source}a.mjs.map`,
       'http://test/b.mjs': `${source}./a.mjs.map`,
       'http://test/c.mjs': `${source}http://test/a.mjs.map`,
@@ -435,7 +438,7 @@ function f() { }
       const fs3 = {
         'invalid-base.js': `${source}http://test/a.mjs.map`,
         'http://test/a.mts': `export function f() {}`,
-        'http://test/a.mjs.map': `{"version":3,"file":"a.mjs","sourceRoot":"","sources":["a.mts"],"names":[],"mappings":";;AAAA,cAAsB;AAAtB,SAAgB,CAAC,KAAI,CAAC"}`,
+        'http://test/a.mjs.map': `{"version":3,"file":"a.mjs","sourceRoot":"","sources":["a.mts"],"names":[],"mappings":";;AAAA,cAAsB;AAAtB,SAAgB,CAAC,KAAI,CAAC","sourcesContent":["export function f() {}"]}`,
       };
       const fetch3 = async url => fs3[url] || null;
       const run = url => symbolicateSource(fetch3, url, 4, 10);
@@ -501,5 +504,28 @@ function f() { }
         formatConsoleArguments('This is the %s template', undefined),
       ).toEqual(['This is the undefined template']);
     });
+  });
+});
+
+describe('inferComponentNameFromSourceContent', () => {
+  it('finds export function name near the mapped line', () => {
+    const src = `import x from 'y';\n\nexport function MyButton() {\n  return null;\n}`;
+    expect(inferComponentNameFromSourceContent(src, 3)).toBe('MyButton');
+  });
+});
+
+describe('shouldPreferSymbolicDisplayName', () => {
+  it('prefers symbolic names when the backend name looks minified', () => {
+    expect(shouldPreferSymbolicDisplayName('a', 'MyComponent')).toBe(true);
+  });
+
+  it('does not replace a readable PascalCase backend name', () => {
+    expect(shouldPreferSymbolicDisplayName('Button', 'MyComponent')).toBe(false);
+  });
+
+  it('keeps the backend name when it already matches', () => {
+    expect(shouldPreferSymbolicDisplayName('MyComponent', 'MyComponent')).toBe(
+      false,
+    );
   });
 });

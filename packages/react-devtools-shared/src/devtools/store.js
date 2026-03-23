@@ -216,6 +216,9 @@ export default class Store extends EventEmitter<{
   // This map enables getOwnersListForElement() to avoid traversing the entire tree.
   _ownersMap: Map<Element['id'], Set<Element['id']>> = new Map();
 
+  // Lazily populated when elements are inspected and their source is symbolicated.
+  _symbolicNameCache: Map<number, string> = new Map();
+
   _profilerStore: ProfilerStore;
 
   _recordChangeDescriptions: boolean = false;
@@ -679,6 +682,19 @@ export default class Store extends EventEmitter<{
     }
 
     return element;
+  }
+
+  getSymbolicName(id: number): string | null {
+    return this._symbolicNameCache.get(id) ?? null;
+  }
+
+  setSymbolicName(id: number, name: string): void {
+    if (this._symbolicNameCache.get(id) === name) {
+      return;
+    }
+    this._symbolicNameCache.set(id, name);
+    this._revision++;
+    this.emit('mutated');
   }
 
   containsSuspense(id: SuspenseNode['id']): boolean {
@@ -1630,6 +1646,7 @@ export default class Store extends EventEmitter<{
             }
 
             this._idToElement.delete(id);
+            this._symbolicNameCache.delete(id);
 
             let parentElement: ?Element = null;
             if (parentID === 0) {

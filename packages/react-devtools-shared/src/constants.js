@@ -55,6 +55,8 @@ export const LOCAL_STORAGE_ALWAYS_OPEN_IN_EDITOR =
   'React::DevTools::alwaysOpenInEditor';
 export const LOCAL_STORAGE_PARSE_HOOK_NAMES_KEY =
   'React::DevTools::parseHookNames';
+export const LOCAL_STORAGE_SOURCE_MAPPED_COMPONENT_NAMES_KEY =
+  'React::DevTools::sourceMappedComponentNames';
 export const SESSION_STORAGE_RECORD_CHANGE_DESCRIPTIONS_KEY =
   'React::DevTools::recordChangeDescriptions';
 export const SESSION_STORAGE_RECORD_TIMELINE_KEY =

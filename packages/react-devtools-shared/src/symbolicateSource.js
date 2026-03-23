@@ -8,6 +8,7 @@
  */
 
 import SourceMapConsumer from 'react-devtools-shared/src/hooks/SourceMapConsumer';
+import {inferComponentNameFromSourceContent} from 'react-devtools-shared/src/inferComponentNameFromSourceContent';
 
 import type {ReactFunctionLocation} from 'shared/ReactTypes';
 import type {FetchFileWithCaching} from 'react-devtools-shared/src/devtools/views/Components/FetchFileWithCachingContext';
@@ -20,6 +21,8 @@ const symbolicationCache: Map<
 export type SourceMappedLocation = {
   location: ReactFunctionLocation,
   ignored: boolean, // Whether the file for this location was ignore listed
+  // Original source file content from the source map, when present.
+  originalSourceContent: string | null,
 };
 
 export function symbolicateSourceWithCache(
@@ -97,18 +100,32 @@ export async function symbolicateSource(
         try {
           const parsedSourceMap = JSON.parse(sourceMap);
           const consumer = SourceMapConsumer(parsedSourceMap);
-          const functionName = ''; // TODO: Parse function name from sourceContent.
           const {
             sourceURL: possiblyURL,
             line,
             column: columnZeroBased,
             ignored,
+            sourceContent,
+            name: mappedName,
           } = consumer.originalPositionFor({
             lineNumber, // 1-based
             columnNumber, // 1-based
           });
 
           const column = columnZeroBased + 1;
+
+          let functionName = '';
+          if (mappedName != null && mappedName !== '') {
+            functionName = mappedName;
+          } else if (sourceContent != null) {
+            const inferred = inferComponentNameFromSourceContent(
+              sourceContent,
+              line,
+            );
+            if (inferred != null) {
+              functionName = inferred;
+            }
+          }
 
           if (possiblyURL === null) {
             return null;
@@ -120,6 +137,7 @@ export async function symbolicateSource(
             return {
               location: [functionName, possiblyURL, line, column],
               ignored,
+              originalSourceContent: sourceContent,
             };
           } catch (e) {
             // This is not valid URL
@@ -133,6 +151,7 @@ export async function symbolicateSource(
               return {
                 location: [functionName, possiblyURL, line, column],
                 ignored,
+                originalSourceContent: sourceContent,
               };
             }
 
@@ -145,6 +164,7 @@ export async function symbolicateSource(
             return {
               location: [functionName, absoluteSourcePath, line, column],
               ignored,
+              originalSourceContent: sourceContent,
             };
           }
         } catch (e) {

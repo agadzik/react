@@ -59,13 +59,18 @@ export default function useInferredName(
           if (bestMatch === '') {
             // If we had no good stack frames for internal calls, just use the last
             // first party function name.
-            return symbolicatedCallSite[0] || virtualFunctionName || name;
+            return (
+              symbolicatedCallSite.location[0] ||
+              virtualFunctionName ||
+              name
+            );
           } else {
             return bestMatch;
           }
         } else {
           // This line was ignore listed, it might be the one we called into from first party.
-          bestMatch = symbolicatedCallSite[0] || virtualFunctionName;
+          bestMatch =
+            symbolicatedCallSite.location[0] || virtualFunctionName;
         }
       }
       return name;

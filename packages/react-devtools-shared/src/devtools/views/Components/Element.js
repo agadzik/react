@@ -18,6 +18,7 @@ import {useSubscription} from '../hooks';
 import {logEvent} from 'react-devtools-shared/src/Logger';
 import IndexableElementBadges from './IndexableElementBadges';
 import IndexableDisplayName from './IndexableDisplayName';
+import TreeElementDisplayName from './TreeElementDisplayName';
 
 import type {ItemData} from './Tree';
 import type {Element as ElementType} from 'react-devtools-shared/src/frontend/types';
@@ -187,7 +188,10 @@ export default function Element({data, index, style}: Props): React.Node {
           <ExpandCollapseToggle element={element} store={store} />
         )}
 
-        <IndexableDisplayName displayName={displayName} id={id} />
+        <TreeElementDisplayName
+          backendDisplayName={displayName}
+          elementID={id}
+        />
 
         {key && (
           <Fragment>

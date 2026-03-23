@@ -694,7 +694,7 @@ export default class Store extends EventEmitter<{
     }
     this._symbolicNameCache.set(id, name);
     this._revision++;
-    this.emit('mutated');
+    this.emit('mutated', [[], new Map(), null]);
   }
 
   containsSuspense(id: SuspenseNode['id']): boolean {
